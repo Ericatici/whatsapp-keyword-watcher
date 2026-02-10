@@ -35,9 +35,10 @@ function initializeClient() {
         '--no-first-run',
         '--no-zygote'
       ],
-      timeout: 0
+      timeout: 60000
     },
     authTimeoutMs: 0, // Sem timeout
+    protocolTimeout: 30000,
     qrMaxRetries: 5
   });
 
