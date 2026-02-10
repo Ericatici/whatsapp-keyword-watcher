@@ -16,7 +16,9 @@ const { log } = require('./logger');
 function formatAlert(messageData, groupName) {
   let alert = '🔔 *Mensagem Detectada*\n\n';
 
-  alert += `*Grupo:* ${groupName}\n`;
+  // Usar fallback se groupName for undefined
+  const displayGroupName = groupName && groupName !== 'undefined' ? groupName : 'Grupo desconhecido';
+  alert += `*Grupo:* ${displayGroupName}\n`;
 
   if (config.forwarding.includeAuthor && messageData.author) {
     // Extract name from author string (format: "Name @contact.us")

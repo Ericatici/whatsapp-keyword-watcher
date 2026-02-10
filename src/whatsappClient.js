@@ -132,10 +132,12 @@ function setupEventHandlers(client) {
       // Extract message data
       const messageData = messageFilter.extractMessageData(message);
 
-      log('info', `🎯 Detectado: "${message.body.substring(0, 60)}..." em ${chat.name}`);
+      // Usar chat.name com fallback para chat.id._serialized se undefined
+      const chatName = (chat.name && chat.name !== 'undefined') ? chat.name : chat.id._serialized || 'Grupo desconhecido';
+      log('info', `🎯 Detectado: "${message.body.substring(0, 60)}..." em ${chatName}`);
 
       // Send alert with delay (anti-detection)
-      await sendAlertWithDelay(client, messageData, chat.name);
+      await sendAlertWithDelay(client, messageData, chatName);
 
     } catch (error) {
       log('error', `Erro ao processar mensagem: ${error.message}`);

@@ -23,8 +23,19 @@ function normalizeText(text) {
 }
 
 /**
+ * Check if word exists as a complete word (not substring)
+ * @param {string} text - Normalized text
+ * @param {string} word - Word to find
+ * @returns {boolean} - True if word exists as complete word
+ */
+function hasCompleteWord(text, word) {
+  const regex = new RegExp(`\\b${word}\\b`);
+  return regex.test(text);
+}
+
+/**
  * Check if message contains any monitored keywords
- * LÓGICA CUSTOMIZADA: "all" + (c6 OU latam OU livelo) + accor opcional
+ * LÓGICA CUSTOMIZADA: "all" + (c6 OU latam OU livelo OU azul) + accor opcional
  * @param {string} messageText - The message text to check
  * @returns {boolean} - True if criteria is met
  */
@@ -35,14 +46,14 @@ function hasKeyword(messageText) {
 
   const normalizedText = normalizeText(messageText);
 
-  // 1. Verificar se contém "all" (obrigatório)
-  if (!normalizedText.includes('all')) {
+  // 1. Verificar se contém "all" como palavra completa (obrigatório)
+  if (!hasCompleteWord(normalizedText, 'all')) {
     return false;
   }
 
-  // 2. Verificar se contém pelo menos um dos termos secundários
+  // 2. Verificar se contém pelo menos um dos termos secundários como palavra completa
   const hasSecondaryTerm = config.secondaryTerms.some(term => 
-    normalizedText.includes(normalizeText(term))
+    hasCompleteWord(normalizedText, normalizeText(term))
   );
 
   return hasSecondaryTerm;
@@ -109,14 +120,14 @@ function getMatchingKeyword(messageText) {
 
   const normalizedText = normalizeText(messageText);
   
-  // Verificar qual termo secundário foi encontrado
+  // Verificar qual termo secundário foi encontrado (usando word boundaries)
   const foundTerm = config.secondaryTerms.find(term => 
-    normalizedText.includes(normalizeText(term))
+    hasCompleteWord(normalizedText, normalizeText(term))
   );
   
   if (foundTerm) {
     // Verificar se accor também está presente
-    const hasAccor = normalizedText.includes('accor');
+    const hasAccor = hasCompleteWord(normalizedText, 'accor');
     if (hasAccor) {
       return `all + accor + ${foundTerm}`;
     }
